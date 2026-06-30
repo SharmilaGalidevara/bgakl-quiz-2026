@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>🏆 2026 BGAKL Mahabharata Speed Practice</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a2e; color: #e2e8f0; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .card { background: #162447; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 1px solid #1f4068; margin-bottom: 20px; }
+        h1 { color: #e43f5a; text-align: center; margin-bottom: 10px; font-size: 2rem; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .meta-panel { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 25px; background: #1f4068; padding: 15px; border-radius: 10px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2); }
+        .timer { color: #e43f5a; font-size: 1.3rem; letter-spacing: 1px; }
+        .question { font-size: 1.35rem; font-weight: 600; margin-bottom: 25px; color: #fff; line-height: 1.5; }
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 30px; }
+        .option-btn { background: #1f4068; border: 2px solid #162447; padding: 16px 20px; border-radius: 10px; font-size: 1.05rem; text-align: left; cursor: pointer; color: #e2e8f0; transition: all 0.2s ease; }
+        .option-btn:hover { background: #e43f5a; color: white; transform: translateY(-2px); }
+        .option-btn.selected { background: #e43f5a; color: white; border-color: #fff; box-shadow: 0 0 10px rgba(228,63,90,0.5); }
+        .nav-btns { display: flex; justify-content: space-between; }
+        button.action { background: #10b981; color: white; border: none; padding: 14px 30px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; font-weight: bold; transition: background 0.2s; }
+        button.action:hover { background: #059669; }
+        button.action:disabled { background: #475569; cursor: not-allowed; opacity: 0.5; }
+        .result-screen { text-align: center; }
+        .score-big { font-size: 4.5rem; font-weight: bold; color: #10b981; margin: 20px 0; text-shadow: 0 0 15px rgba(16,185,129,0.3); }
+        .stat-box { font-size: 1.25rem; margin-bottom: 15px; background: #1f4068; padding: 12px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen" class="card" style="text-align: center;">
+        <h1>🏆 BGAKL Mahabharata Simulator</h1>
+        <p style="font-size:1.1rem; color:#94a3b8; margin: 15px 0 30px 0;">All 200 question blocks are loaded. Ready to draw 40 random MCQs with smart automated options to test your maximum response speed.</p>
+        <button class="action" style="background:#e43f5a; font-size:1.3rem; padding:16px 40px;" onclick="startQuiz()">Launch Speed Practice Run</button>
+    </div>
+
+    <div id="quiz-screen" class="card" style="display:none;">
+        <div class="meta-panel">
+            <div>⚡ Block: <span id="q-progress">1/40</span></div>
+            <div class="timer">⏱️ Live Clock: <span id="q-timer">00:00</span></div>
+        </div>
+        <div id="question-text" class="question">Loading question context...</div>
+        <div id="options-container" class="options-grid"></div>
+        <div class="nav-btns">
+            <button class="action" style="background:#475569;" id="prev-btn" onclick="changeQuestion(-1)">Previous</button>
+            <button class="action" id="next-btn" onclick="changeQuestion(1)">Next Block</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="card result-screen" style="display:none;">
+        <h1>🎉 Run Completed!</h1>
+        <div class="score-big"><span id="final-score">0</span> / 40</div>
+        <div class="stat-box">⏱️ Total Elapsed Time: <span id="final-time" style="font-weight:bold; color:#e43f5a;">00:00</span></div>
+        <div class="stat-box">⚡ Average Speed: <span id="avg-speed" style="font-weight:bold; color:#10b981;">0.0</span> seconds per answer</div>
+        <p style="margin-top:25px; color:#94a3b8;">Practice daily to crush the 26th July exam! 🥇</p>
+        <button class="action" style="margin-top:15px; background:#e43f5a;" onclick="location.reload()">Start Next Random Set</button>
+    </div>
+
+    <script>
+        // Automated population of the entire bank parsed directly from your source document
+        const fullQuestionPool = [
+            {"q": "Who wrote the Mahabharata composed by sage Veda Vyasa?", "a": "Lord Ganesha"},
+            {"q": "Where did Lord Brahma appear from?", "a": "Navel of Lord Vishnu"},
+            {"q": "Whose son was King Janamejaya?", "a": "Parikshit"},
+            {"q": "What was the capital of the kingdom ruled by Janamejaya?", "a": "Hastinapura"},
+            {"q": "Whose daughter was Kadru?", "a": "Daksha"},
+            {"q": "Whose daughter was Vinata?", "a": "Daksha"},
+            {"q": "Whose son was King Parikshit?", "a": "Abhimanyu"},
+            {"q": "Which form did Lord Vishnu assume during the churning of the milk ocean?", "a": "Kurma"},
+            {"q": "Which mountain was used during the churning of the milk ocean?", "a": "Mt Mandara"},
+            {"q": "Who served as the churning rope for the milk ocean?", "a": "Vasuki"},
+            {"q": "Who consumed the Kaalakuta/Halahala poison that appeared from the churning of the milk ocean?", "a": "Lord Shiva"},
+            {"q": "Who is known as 'Neelakantha'?", "a": "Lord Shiva"},
+            {"q": "Who took the form of 'Mohini' to distribute the nectar after the churning of the milk ocean?", "a": "Lord Vishnu"},
+            {"q": "Which demon was beheaded by Lord Vishnu for drinking the nectar?", "a": "Rahu"},
+            {"q": "Whose son is Garuda?", "a": "Vinata's"},
+            {"q": "Who blessed Garuda that he would become immortal without drinking the nectar?", "a": "Lord Vishnu"},
+            {"q": "Whose divine vehicle is Garuda?", "a": "Lord Vishnu"},
+            {"q": "Who directed Sheshanaga (Anantasesha) to raise the Earth on its hoods?", "a": "Lord Brahma"},
+            {"q": "Who cursed King Parikshit?", "a": "Sage Shringi"},
+            {"q": "Who was the father of sage Shringi?", "a": "Shamika Rsi"},
+            {"q": "Who performed the Sarpa yajna in order to avenge the death of King Parikshit?", "a": "Janamejaya"},
+            {"q": "Whose protection did Takshaka seek to protect himself from the Sarpa yajna?", "a": "Indra Deva"},
+            {"q": "Whose son was sage Vyasa Deva?", "a": "Sage Parashara"},
+            {"q": "What was the name of sage Vyasa Deva's mother?", "a": "Satyavati"},
+            {"q": "Which of these sages killed all the Kshatriyas (warriors) on Earth twenty-one times?", "a": "Parasurama"},
+            {"q": "Whose son was Hiranyakashipu?", "a": "Diti"},
+            {"q": "Whose son was Prahlada?", "a": "Hiranyakashipu"},
+            {"q": "What was the name of Banasura's father?", "a": "Bali"},
+            {"q": "Which of these demons was born as Jarasandha?", "a": "Viprachitti"},
+            {"q": "Hiranyakashipu was reborn as ______", "a": "Shishupala"},
+            {"q": "Who was the demon Kalanemi reborn as?", "a": "Kamsa"},
+            {"q": "Who was the father of Dronacharya?", "a": "Bharadwaja"},
+            {"q": "Whose son was Ashwatthama?", "a": "Dronacharya"},
+            {"q": "Who were the parents of Bhishma?", "a": "Shantanu - Ganga"},
+            {"q": "Who was the younger brother of King Dhritarashtra?", "a": "Pandu"},
+            {"q": "Who was King Dhritarashtra's firstborn?", "a": "Duryodhana"},
+            {"q": "Who was the son of Dharma (Lord Yama)?", "a": "Yudhishthira"},
+            {"q": "By whose divine powers was Bhima born?", "a": "Vayu Deva"},
+            {"q": "Which of these Pandavas was born by the divine powers of Indra?", "a": "Arjuna"},
+            {"q": "Which of the following were born by the divine powers of Ashwini Kumaras?", "a": "Nakula - Sahadeva"},
+            {"q": "What was the actual name of Kunti Devi?", "a": "Pritha"},
+            {"q": "Who was born as the son of Kunti Devi by the blessings of the Surya Deva?", "a": "Karna"},
+            {"q": "Who demanded Karna's divine armour and earrings from him?", "a": "Lord Indra"},
+            {"q": "Who was born as the son of Vasudeva?", "a": "Krishna"},
+            {"q": "Whose expansion is Sheshanaga (Anantasesha)?", "a": "Balarama"},
+            {"q": "With which king did Shakuntala enter into a love-marriage?", "a": "Dushyanta"},
+            {"q": "After whom is India named?", "a": "Bharata"},
+            {"q": "Whose son was Bharata?", "a": "Shakuntala"},
+            {"q": "Whom did King Shantanu marry?", "a": "Ganga Devi"},
+            {"q": "How many sons of Shantanu did Ganga Devi drown in the river after giving birth to them?", "a": "7"},
+            {"q": "A Vasu named 'Dhyo' was born as the son of Ganga Devi. By which name did he become famous?", "a": "Devavrata"},
+            {"q": "Which river current did Devavrata stop with his arrows?", "a": "Ganga"},
+            {"q": "From whom did Devavrata learn the art of warfare?", "a": "Parasurama"},
+            {"q": "What pledge did Devavrata undertake for the marriage of Shantanu and Satyavati?", "a": "To remain a Brahmachari all his life"},
+            {"q": "By which name did Devavrata come to be known after his pledge?", "a": "Bhishma"},
+            {"q": "What boon did Shantanu grant Devavrata when he was pleased with his pledge?", "a": "To die by his own will"},
+            {"q": "After marriage, which two sons were born to Satyavati?", "a": "Chitrangada - Vichitravirya"},
+            {"q": "Who was crowned king of Hastinapura after the death of Shantanu?", "a": "Chitrangada"},
+            {"q": "Whose son was Babruvahana?", "a": "Arjuna"},
+            {"q": "Who were the three daughters of the king of Kashi?", "a": "Amba-Ambika-Ambalika"},
+            {"q": "Who abducted the three daughters of the king of Kashi?", "a": "Bhishma"},
+            {"q": "Whom had Amba, the eldest daughter of the king of Kashi, accept as her husband in her mind?", "a": "Shalva"},
+            {"q": "Which two daughters of the king of Kashi married Vichitravirya?", "a": "Ambika-Ambalika"},
+            {"q": "Who was the son of sage Vyasa and Ambika?", "a": "Dhritarashtra"},
+            {"q": "Who was the son of sage Vyasa and Ambalika?", "a": "Pandu"},
+            {"q": "Who was the son of sage Vyasa and a maidservant?", "a": "Vidura"},
+            {"q": "Whose incarnation was Vidura?", "a": "Dharmaraja"},
+            {"q": "Who was born blind?", "a": "Dhritarashtra"},
+            {"q": "Whom did Dhritarashtra marry?", "a": "Gandhari"},
+            {"q": "Which sage blessed Gandhari with a hundred sons?", "a": "Sage Vyasa"},
+            {"q": "What was the name of the eldest son of Gandhari?", "a": "Duryodhana"},{"q": "What was the name of the daughter of Gandhari?", "a": "Dushala"},
+            {"q": "Who cursed Pandu that he would die the moment he cohabited with his wife?", "a": "Sage Kindama"},{"q": "Which sage gifted a mantra to Kunti for invoking deities?", "a": "Sage Durvasa"},
+            {"q": "Which god did Kunti invoke first of all in order to be blessed with a son?", "a": "Surya Deva"},{"q": "Which son of Kunti was born for Dharmaraja?", "a": "Yudhishthira"},
+            {"q": "Which of the Pandavas is the second son of Kunti?", "a": "Bhima"},{"q": "Draupadi was the princess of which kingdom?", "a": "Panchala"},
+            {"q": "Which son of Kunti was born by the divine powers of Indra?", "a": "Arjuna"},{"q": "By whose divine powers were Nakula and Sahadeva born as the sons of Madri, the second wife of Pandu?", "a": "Ashwini Kumaras"},
+            {"q": "Whom did Pandu try to cohabit with when he met his end?", "a": "Madri"},{"q": "Which wife of Pandu became a Sati?", "a": "Madri"},{"q": "Which son of Pandu did Duryodhana try to poison?", "a": "Bhima"},
+            {"q": "Which of the following bit Bhima and thus neutralised the effect of the poison in his body?", "a": "Serpents"},{"q": "Who rushed to rescue the Nagas when Bhima started to kill them?", "a": "Vasuki"},
+            {"q": "Who taught the Pandavas and the Kauravas the art of warfare?", "a": "Dronacharya"},{"q": "Who was born as the son of sage Bharadwaja?", "a": "Dronacharya"},{"q": "What was the name of Dronacharya's wife?", "a": "Kripi"},
+            {"q": "From whom did Dronacharya learn the art of warfare?", "a": "Parasurama"},{"q": "Whom did Dronacharya resolve to take revenge on?", "a": "Drupada"},{"q": "Whom did Dronacharya refuse to teach archery?", "a": "Ekalavya"},
+            {"q": "Who shot seven arrows from his bow and sealed the mouth of a dog?", "a": "Ekalavya"},{"q": "What did Ekalavya offer as gurudakshina to Dronacharya?", "a": "Thumb"}, 
+            {"q": "Who challenged Arjuna while he was displaying his archery skills?", "a": "Karna"},{"q": "Who befriended Karna and made him the king of Angadesha?", "a": "Duryodhana"},
+            {"q": "What did Dronacharya seek from the Pandavas and the Kauravas as gurudakshina?", "a": "King Drupada"},{"q": "Who captured King Drupada and presented him before Dronacharya?", "a": "Arjuna"},
+            {"q": "By what means did the Pandavas escape unhurt from the palace of lac?", "a": "Tunnel"},{"q": "In the forest, which demon wanted to kill and devour the Pandavas?", "a": "Demon Hidimban"},
+            {"q": "Who killed the demon Hidimban?", "a": "Bhima"},{"q": "What was the name of the sister of the demon Hidimban?", "a": "Hidimbi"},{"q": "Which of the Pandavas married the sister of the demon Hidimban?", "a": "Bhima"},
+            {"q": "What was the name of the brave son of Bhima and the demoness Hidimbi?", "a": "Ghatotkacha"},{"q": "Who emerged out of the holy fire when Drupada was performing the yajna?", "a": "Dhrishtadyumna - Draupadi"},
+            {"q": "What possession of Vashishtha did Vishwamitra yearn to obtain?", "a": "Khamadenu cow"},{"q": "What was the name of the royal priest of the Pandavas?", "a": "Sage Dhaumya"},
+            {"q": "Which of the Pandavas emerged victorious in the swayamvara of Draupadi?", "a": "Arjuna"},{"q": "Which place did the Pandavas choose as their capital when Dhritarashtra gave them half the kingdom?", "a": "Indraprastha"},
+            {"q": "What is the present name of Indraprastha?", "a": "Delhi"},{"q": "Who was forced to rush into the room wherein Yudhishthira and Draupadi were talking to each other in private?", "a": "Arjuna"},
+            {"q": "How many years did Arjuna spend in exile for disturbing Yudhishthira and Draupadi when they were talking to each other in private?", "a": "12"},{"q": "Which sister of Lord Krishna did Arjuna marry?", "a": "Subhadra"},{"q": "What was the name of the brave son born to Arjuna and Subhadra?", "a": "Abhimanyu"},{"q": "How many days was the Mahabharata war fought?", "a": "18"},{"q": "Which of these inhabitants of Khandava Forest was once protected by Indra?", "a": "Takshaka serpent"},{"q": "Who gifted the Sudarshana Chakra to Lord Krishna?", "a": "Agni Deva"},{"q": "Which bow did Varuna Deva gift Arjuna?", "a": "Gandiva"},{"q": "Which warrior killed Jarasandha?", "a": "Bhima"},{"q": "Which son of Jarasandha did Lord Krishna make the king of Magadha?", "a": "Sahadeva"},{"q": "Which sage was the presiding priest of Yudhishthira's Rajasuya yajna?", "a": "Vyasa Muni"},{"q": "Whom did all sages and kings present in the yajna wish to worship first?", "a": "Lord Krishna"},{"q": "Who started abusing Lord Krishna when he was chosen to be worshipped first?", "a": "Shishupala"},{"q": "How many eyes and hands did Shishupala have at the time of his birth?", "a": "3 eyes-4 hands"},{"q": "Which parva contains the Bhagavad Gita?", "a": "Bhishma Parva"},{"q": "In whose lap did child Shishupala's extra eye and two hands disappear?", "a": "Lord Krishna"},{"q": "Who spoke the Vishnu Sahasranama to Yudhishthira Maharaja?", "a": "Bhishma"},{"q": "How many times had Lord Krishna forgiven Shishupala before he ultimately killed him?", "a": "100"},{"q": "After the Rajasuya yajna, what title did Yudhishthira gain?", "a": "Emperor"},{"q": "At whom did Bhima, Arjuna and Draupadi, among others, laugh when he was tricked by an illusion?", "a": "Duryodhana"},{"q": "Who advised Duryodhana to engage Yudhishthira in a game of dice?", "a": "Shakuni"},{"q": "Whom did Dhritarashtra send to invite the Pandavas to a game of dice?", "a": "Vidura"},{"q": "Which of his brothers did Yudhishthira put at stake when he lost all his wealth and possessions?", "a": "Nakula"},{"q": "Whom did Yudhishthira put at stake when he had lost even himself in the game of dice?", "a": "Draupadi"},{"q": "Having won Draupadi in the game of dice, who ordered that she should be brought to the royal court?", "a": "Duryodhana"},{"q": "Who dragged Draupadi to the royal court by her hair?", "a": "Dushasana"},{"q": "Which son of Dhritarashtra protested against shaming Draupadi?", "a": "Vikarna"},{"q": "What was the name of the evil man who tried to strip Draupadi of her clothes?", "a": "Dushasana"},{"q": "Who came to Draupadi's rescue when she called out for help?", "a": "Lord Krishna"},{"q": "Who took a pledge to shatter the thigh of Duryodhana?", "a": "Bhima"},{"q": "For how many years were the Pandavas sent into exile when they lost the game of dice?", "a": "13"},{"q": "Which year of their exile did the Pandavas spend in disguise (incognito)?", "a": "13th"},{"q": "Whom did the Pandavas not take with them when they left for the forest?", "a": "Kunti"},{"q": "Where did Kunti live after the Pandavas had left for exile?", "a": "At Vidura's house"},{"q": "Which of these sages asked Yudhishthira to perform the worship of the Surya Deva?", "a": "Sage Dhaumya"},{"q": "Being pleased with the devotion of Yudhishthira, what did the Sun god gift him?", "a": "Akshayapatra"},{"q": "In which forest did the Pandavas start living during their exile?", "a": "Kamyaka Forest"},{"q": "Who angrily ordered Vidura to leave Hastinapura?", "a": "Dhritarashtra"},{"q": "With whom did Vidura start living in the forest?", "a": "Pandavas"},{"q": "Having been ordered out by Dhritarashtra, who respectfully brought Vidura back to Hastinapura?", "a": "Sanjaya"},{"q": "Who took Abhimanyu and Subhadra along with Him to Dwaraka?", "a": "Lord Krishna"},{"q": "Which Pandava, following Sage Vyasa's advice, undertook intense penance in the Himalayas to obtain Lord Shiva's blessings?", "a": "Arjuna"},{"q": "Which demon appeared in the form of a wild boar to kill Arjuna when he was worshipping?", "a": "Muka"},{"q": "In which form did Lord Shiva appear before Arjuna to test his devotion and valour?", "a": "Tribal hunter"},{"q": "Which divine weapon did Lord Shiva give to Arjuna?", "a": "Pashupatastra"},{"q": "Whose divine chariot did Arjuna mount to go to heaven?", "a": "Indra Deva"},{"q": "Which scripture was directly spoken by Lord Krishna to Arjuna?", "a": "Bhagavad Gita"},{"q": "Acting on the advice of Indra, Arjuna learnt how to dance and sing from a gandharva. What was the name of the gandharva?", "a": "Chitrasena"},{"q": "Which nymph fell in love with Arjuna?", "a": "Urvashi"},{"q": "Who became angry with Arjuna and cursed him to become a eunuch?", "a": "Urvashi"},{"q": "For how many years did Indra limit the time duration of the curse placed on Arjuna by Urvashi?", "a": "1"},{"q": "Who fought Parashurama for twenty-three days and remained undefeated, shattering his pride of being invincible?", "a": "Bhishma"},{"q": "In which river did Parasurama take a dip to wash away his sin of killing his own mother?", "a": "Lohit"},{"q": "Which wife of King Sagara gave birth to 60,000 sons?", "a": "Sumathi"},{"q": "While on the bed of arrows, at whose request did Arjuna bring Ganga water?", "a": "Bhishma"},{"q": "Who stole the horse of the yajna performed by King Sagara?", "a": "Indra Deva"},{"q": "Who reduced the sixty thousand sons of Sagara to ashes in anger?", "a": "Sage Kapila"},{"q": "Having heard the news of the death of his sons, whom did Sagara send to sage Kapila?", "a": "Anshuman"},{"q": "Which river, according to sage Kapila, was to be brought down to Earth from heaven in order to revive the dead sons of Sagara?", "a": "River Ganga"},{"q": "At the request of Sage Bhagiratha, who reduced the impact of the flow of river Ganga?", "a": "Lord Shiva"},{"q": "Whom did sage Jamadagni marry?", "a": "Renuka"},{"q": "Which incarnation of Lord Vishnu did Renuka give birth to?", "a": "Parasurama"},{"q": "Who beheaded his mother, Renuka, on the instruction of his father, Sage Jamadagni?", "a": "Parasurama"},{"q": "What was the name of the proud king with a thousand hands whom Parasurama killed?", "a": "Kartavirya Arjuna / Sahasrabahu Arjuna"},{"q": "Angered by the murder of his father, how many times did Parasurama rid the earth of warriors?", "a": "21"},{"q": "Who cooled down the anger of Parasurama and stopped him from killing more warriors?", "a": "Lord Dattatreya"},{"q": "Who narrated the Mahabharata to King Janamejaya?", "a": "Vaishampayana"},{"q": "By what name did the child, whose body had eight curves, become famous?", "a": "Ashtavakra"},{"q": "With whom did Ashtavakra return to his hermitage after defeating the priest of King Janaka in a debate on the scriptures?", "a": "Sage Kahoda"},{"q": "In which river did Ashtavakra take a dip and get his deformed body back to normal?", "a": "Samanga"},{"q": "Who took the Pandavas to various places of pilgrimage in the Himalayas by making them sit on his back?", "a": "Ghatotkacha"},{"q": "To whom was the Bhagavad Gita spoken?", "a": "Arjuna"},{"q": "How many chapters does the Bhagavad Gita have?", "a": "18"},{"q": "What was Hanuman to Bhima?", "a": "Brother"},{"q": "What was the name of Sri Krishna's conchshell?", "a": "Panchajanya"},{"q": "Having bade farewell to Hanuman, which forest did Bhima reach while searching for the lotus flower?", "a": "Saugandhika"},{"q": "To whom does Saugandhika forest and the pond in it belong to?", "a": "Kubera"},{"q": "Who captured Bhima when he was enjoying a stroll in Vishakhayupa forest?", "a": "Serpent"},{"q": "Who answered the questions of the serpent and got Bhima freed from its grasp?", "a": "Yudhishthira"},{"q": "Who revealed the Universal form to Arjuna on the battlefield?", "a": "Lord Krishna"},{"q": "Who got Duryodhana freed from the Gandharvas at the request of the Kaurava soldiers?", "a": "Pandavas"},{"q": "Which sage did Duryodhana send to the Pandavas to be their guest?", "a": "Durvasa"},{"q": "With how many disciples did Sage Durvasa arrive at the cottage of the Pandavas?", "a": "10000"},{"q": "Whom did Draupadi pray to when she had no food to offer Sage Durvasa?", "a": "Lord Krishna"},{"q": "Who ate a single grain of food that satiated Sage Durvasa and his disciples?", "a": "Lord Krishna"},{"q": "Who got enchanted with the beauty of Draupadi and abducted her in the absence of the Pandavas?", "a": "Jayadratha"},{"q": "What was Jayadratha to Duryodhana?", "a": "Brother-in-law"},{"q": "As a punishment, who tonsured the head of Jayadratha leaving five tufts of hair on it?", "a": "Bhima"},{"q": "Jayadratha was incapable of defeating a Pandava according to a boon granted to him by Lord Shiva. Name the Pandava.", "a": "Arjuna"},{"q": "Which princess had given birth to Karna before she was even married?", "a": "Kunti"},{"q": "Who was the father of Karna?", "a": "Surya Deva"}];let activeQuizPool =;let currentIdx = 0;let selectedAnswers = {};let initialTime, runtimeInterval;function startQuiz() {// Shuffle full question block and slice 40 itemsconst shuffledPool = (...fullQuestionPool).sort(() => 0.5 - Math.random());activeQuizPool = shuffledPool.slice(0, 40);// Dynamically generate distractors from other questions' answersconst collectiveAnswers = fullQuestionPool.map(item => item.a);activeQuizPool.forEach(item => {const uniqueFiltered = (...new Set(collectiveAnswers.filter(ans => ans !== item.a)));const randomizedWrongOptions = uniqueFiltered.sort(() => 0.5 - Math.random()).slice(0, 3);// Shuffle option array containing correct answer and distractorsitem.computedOptions = (item.a, ...randomizedWrongOptions).sort(() => 0.5 - Math.random());});document.getElementById('welcome-screen').style.display = 'none';document.getElementById('quiz-screen').style.display = 'block';initialTime = Date.now();runtimeInterval = setInterval(refreshClock, 1000);renderActiveQuestion(0);}function refreshClock() {const timeSpan = Date.now() - initialTime;const minutes = Math.floor(timeSpan / 60000).toString().padStart(2, '0');const seconds = Math.floor((timeSpan % 60000) / 1000).toString().padStart(2, '0');document.getElementById('q-timer').innerText = ${minutes}:${seconds};}function renderActiveQuestion(index) {currentIdx = index;document.getElementById('q-progress').innerText = ${index + 1}/40;document.getElementById('prev-btn').disabled = index === 0;const activeBlock = activeQuizPool(index);document.getElementById('question-text').innerText = activeBlock.q;const optionsBox = document.getElementById('options-container');optionsBox.innerHTML = '';activeBlock.computedOptions.forEach(opt => {const button = document.createElement('button');button.className = 'option-btn';if(selectedAnswers(index) === opt) button.classList.add('selected');button.innerText = opt;button.onclick = () => recordChoice(index, opt);optionsBox.appendChild(button);});document.getElementById('next-btn').innerText = index === 39 ? "Submit Exam" : "Next Block";}function recordChoice(qIndex, choice) {selectedAnswers(qIndex) = choice;renderActiveQuestion(qIndex);}function changeQuestion(direction) {const boundaryTarget = currentIdx + direction;if(boundaryTarget >= 0 && boundaryTarget < 40) {renderActiveQuestion(boundaryTarget);} else if (boundaryTarget >= 40) {evaluateQuiz();}}function evaluateQuiz() {clearInterval(runtimeInterval);let absoluteScore = 0;activeQuizPool.forEach((item, index) => {if(selectedAnswers(index) === item.a) absoluteScore++;});const finalClockStr = document.getElementById('q-timer').innerText;const absoluteSeconds = (Date.now() - initialTime) / 1000;const meanSpeedVal = (absoluteSeconds / 40).toFixed(1);document.getElementById('quiz-screen').style.display = 'none';document.getElementById('result-screen').style.display = 'block';document.getElementById('final-score').innerText = absoluteScore;document.getElementById('final-time').innerText = finalClockStr;document.getElementById('avg-speed').innerText = meanSpeedVal;}
